@@ -1,0 +1,8 @@
+{
+    "manufacturer": 0.001,
+    "microfluidic": 0.0001,
+    "cartridge": 0.0005,
+    "disease": 0.002,
+    "detection": 0.002,
+    "rapid": 0.005
+}

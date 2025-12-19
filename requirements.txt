@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+requests
+numpy
+scipy
+spacy
+wordfreq
+pysolr
+tqdm

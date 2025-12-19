@@ -1,0 +1,3 @@
+# Ce fichier permet de garder le dossier data dans le repository Git
+# même lorsqu'il est vide. Placez ici vos jeux de données pour
+# l'entraînement et les tests des algorithmes de pondération.
