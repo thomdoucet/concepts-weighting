@@ -1,5 +1,10 @@
 from fastapi import FastAPI
-from ponderation_concept.routers import weighting_router
+from concept_weighting.routers import weighting_router
+from concept_weighting.config.settings import API_HOST, API_PORT
+from concept_weighting.config.logging_config import setup_logging
+
+# Initialize logging
+setup_logging()
 
 app = FastAPI(title="Concept Weighting API")
 
@@ -11,4 +16,4 @@ def health_check():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("ponderation_concept.main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("concept_weighting.main:app", host=API_HOST, port=API_PORT, reload=True)

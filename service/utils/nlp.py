@@ -1,6 +1,9 @@
 import re
 import spacy
+import logging
 from typing import List, Optional
+
+logger = logging.getLogger(__name__)
 
 # Global variable to hold the loaded model
 _nlp = None
@@ -11,11 +14,11 @@ def get_nlp():
     """
     global _nlp
     if _nlp is None:
-        print("Loading Spacy model...")
+        logger.info("Loading Spacy model...")
         try:
             _nlp = spacy.load("en_core_web_sm")
         except OSError:
-            print("Downloading en_core_web_sm...")
+            logger.info("Downloading en_core_web_sm...")
             from spacy.cli import download
             download("en_core_web_sm")
             _nlp = spacy.load("en_core_web_sm")

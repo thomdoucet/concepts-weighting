@@ -2,7 +2,7 @@ import math
 import numpy as np
 from typing import Dict, List, Optional
 from wordfreq import word_frequency, tokenize
-from ponderation_concept.service.utils.nlp import simple_tokenize, lemmatize_tokens
+from concept_weighting.service.utils.nlp import simple_tokenize, lemmatize_tokens
 
 def element_rarity_hybrid(
     element: str,
@@ -13,10 +13,23 @@ def element_rarity_hybrid(
     eps: float = 1e-9
 ) -> float:
     """
-    Calculates rarity by combining corpus frequencies and Wordfreq.
+    Calculates the rarity score of a single element (concept) using a hybrid approach.
     
+    Combines the frequency in a specific corpus (Solr) with the general language frequency (Wordfreq).
     Formula: F_mix = lambda * F_corpus + (1 - lambda) * F_wordfreq
     Score = log10(1 / F_mix)
+
+    Args:
+        element (str): The concept string to evaluate.
+        freqs_corpus (Dict[str, float]): Dictionary of token frequencies from the specific corpus.
+        lambda_factor (float, optional): Weighting factor for the corpus frequency (0 to 1). 
+            Higher values prioritize corpus specificity. Defaults to 0.5.
+        lang (str, optional): Language code for Wordfreq. Defaults to 'en'.
+        nlp (optional): Spacy model for lemmatization. Defaults to None.
+        eps (float, optional): Epsilon to avoid division by zero. Defaults to 1e-9.
+
+    Returns:
+        float: The calculated rarity score.
     """
     # 1. Tokenization & Lemmatization (aligned with corpus)
     tokens = simple_tokenize(element)
@@ -59,7 +72,18 @@ def rarity_hybrid_for_list(
     alpha: float = 1.0
 ) -> Dict[str, float]:
     """
-    List version with Softmax for the Hybrid method.
+    Calculates hybrid rarity scores for a list of concepts and normalizes them via Softmax.
+
+    Args:
+        elements (List[str]): List of concepts to score.
+        freqs_corpus (Dict[str, float]): Dictionary of token frequencies from the specific corpus.
+        lambda_factor (float, optional): Weighting factor for the corpus frequency. Defaults to 0.5.
+        lang (str, optional): Language code. Defaults to 'en'.
+        nlp (optional): Spacy model for lemmatization. Defaults to None.
+        alpha (float, optional): Temperature parameter for Softmax. Higher values make the distribution sharper. Defaults to 1.0.
+
+    Returns:
+        Dict[str, float]: Dictionary mapping concepts to their normalized importance scores.
     """
     # 1. Raw scores
     logits = np.array([
@@ -77,8 +101,16 @@ def rarity_hybrid_for_list(
 
 def element_rarity_wordfreq(element: str, lang: str = 'en', eps: float = 1e-9) -> float:
     """
-    Calculates rarity based on a generalist corpus (Wordfreq).
+    Calculates rarity based solely on a generalist corpus (Wordfreq).
     Score = log10(1 / min_token_frequency)
+
+    Args:
+        element (str): The concept string.
+        lang (str, optional): Language code. Defaults to 'en'.
+        eps (float, optional): Epsilon. Defaults to 1e-9.
+
+    Returns:
+        float: The rarity score.
     """
     tokens = tokenize(element, lang)
     
@@ -100,7 +132,15 @@ def rarity_wordfreq_for_list(
     alpha: float = 1.0
 ) -> Dict[str, float]:
     """
-    Applies Wordfreq rarity on a list and normalizes via Softmax.
+    Applies Wordfreq rarity on a list of concepts and normalizes via Softmax.
+
+    Args:
+        elements (List[str]): List of concepts.
+        lang (str, optional): Language code. Defaults to 'en'.
+        alpha (float, optional): Temperature parameter for Softmax. Defaults to 1.0.
+
+    Returns:
+        Dict[str, float]: Dictionary mapping concepts to their normalized importance scores.
     """
     logits = np.array([element_rarity_wordfreq(e, lang) for e in elements])
     

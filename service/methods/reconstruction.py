@@ -1,8 +1,11 @@
 import numpy as np
+import logging
 from scipy.optimize import nnls
 from typing import Dict, List
-from ponderation_concept.service.utils.embeddings import get_embedding, get_embeddings_batch
-from ponderation_concept.service.utils.nlp import get_head_noun
+from concept_weighting.service.utils.embeddings import get_embedding, get_embeddings_batch
+from concept_weighting.service.utils.nlp import get_head_noun
+
+logger = logging.getLogger(__name__)
 
 def compute_concept_importance_reconstruction(
     prompt: str, 
@@ -12,7 +15,25 @@ def compute_concept_importance_reconstruction(
     use_contextual_instruction: bool = False
 ) -> Dict[str, float]:
     """
-    Calculates concept importance via NNLS reconstruction method.
+    Calculates concept importance via NNLS (Non-Negative Least Squares) reconstruction method.
+    
+    This method attempts to reconstruct the embedding of the full prompt as a weighted sum
+    of the embeddings of its constituent concepts. The weights obtained from NNLS represent
+    the importance of each concept in forming the overall meaning of the prompt.
+
+    Args:
+        prompt (str): The full text prompt to analyze.
+        concepts (List[str]): The list of concepts extracted from the prompt.
+        nlp: The Spacy NLP model used for linguistic analysis (head noun extraction).
+        use_head_enhancement (bool, optional): If True, enhances concept embeddings by mixing them
+            with the embedding of their head noun (root). This helps focus on the core meaning
+            of complex noun phrases. Defaults to True.
+        use_contextual_instruction (bool, optional): If True, uses a context-aware instruction
+            for the embedding model ("Represent this concept in the context of...").
+            Defaults to False.
+
+    Returns:
+        Dict[str, float]: A dictionary mapping each concept to its calculated importance weight (normalized to sum to 1).
     """
     if use_contextual_instruction:
         instruction_prompt = "Represent the semantic meaning:"
@@ -52,7 +73,11 @@ def compute_concept_importance_reconstruction(
     # NNLS Resolution
     # nnls expects (A, b) where we solve Ax = b.
     # Here our concepts are the columns of A.
-    weights, _ = nnls(v_concepts_final.T, v_prompt)
+    try:
+        weights, _ = nnls(v_concepts_final.T, v_prompt)
+    except Exception as e:
+        logger.error(f"NNLS solver failed: {e}")
+        return {c: 0.0 for c in concepts}
     
     total = weights.sum()
     if total > 0:

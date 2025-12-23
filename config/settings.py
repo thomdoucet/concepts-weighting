@@ -2,12 +2,12 @@ import os
 
 # Aggregation Configuration
 AGG_CONFIG = {
-    "Hybrid Rarity":  {"active": True, "weight": 0.1, "params": {"lambda_factor": 0.5}},
+    "Hybrid Rarity":  {"active": False, "weight": 0.1, "params": {"lambda_factor": 0.5}},
     "Reconstruction": {"active": True, "weight": 0.6, "params": {"use_head_enhancement": True}},
-    "Shapley Light":  {"active": True, "weight": 0.1, "params": {"normalization": "l1"}},
+    "Shapley Light":  {"active": False, "weight": 0.1, "params": {"normalization": "l1"}},
     "Wordfreq":       {"active": False, "weight": 0.5, "params": {"lang": "en"}},
     # "Rarity":       {"active": False, "weight": 1.0, "params": {}}, # Disabled as duplicate of Hybrid
-    "Replacement":    {"active": True, "weight": 0.2, "params": {}}
+    "Replacement":    {"active": True, "weight": 0.4, "params": {}}
 }
 
 # External Services
@@ -21,6 +21,10 @@ SOLR_HOST = os.getenv("SOLR_HOST", "10.4.1.245")
 SOLR_PORT = os.getenv("SOLR_PORT", "8983")
 SOLR_COLLECTION = os.getenv("SOLR_COLLECTION", "activity_enterprise_0825")
 SOLR_URL = f"http://{SOLR_HOST}:{SOLR_PORT}/solr"
+
+# API Configuration
+API_PORT = int(os.getenv("API_PORT", 8000))
+API_HOST = os.getenv("API_HOST", "0.0.0.0")
 
 # Paths
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

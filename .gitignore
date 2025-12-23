@@ -137,3 +137,4 @@ experiments/results/
 # Temporary files
 *.tmp
 *.temp
+notebooks/
